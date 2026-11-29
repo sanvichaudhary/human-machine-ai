@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="How engineers and AI work together: roles, history, working styles, a control dial, and a bug-hunting game.">
+<title>Human × Machine: engineers and AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05070d;--pn:rgba(10,16,29,.86);--cy:#00f0ff;--mg:#ff2a6d;--ye:#ffd54a;--tx:#eef6ff;--t2:#a9bbd2;--bd:rgba(0,240,255,.24);--fh:"Orbitron",sans-serif;--fb:"Rajdhani",sans-serif;--nav:70px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav) + 14px);background:var(--bg);color:var(--tx)}
+body{font:1.15rem/1.6 var(--fb);overflow-x:clip;min-height:100vh}
+svg{display:block;max-width:100%}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+.wrap{width:min(1160px,92%);margin-inline:auto}
+.bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(circle at 15% 20%,rgba(0,240,255,.12),transparent 42%),radial-gradient(circle at 85% 75%,rgba(255,42,109,.1),transparent 44%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M0 40h48l16-16h32l16 16h48M0 120h32l24 24h48l16-16h40M40 0v32l16 16v64l-16 16v32M120 0v24l-16 16v40l16 16v64' fill='none' stroke='%2300f0ff' stroke-opacity='.07'/%3E%3C/svg%3E");background-size:cover,cover,160px}
+.scan{position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.3;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.22) 3px 4px)}
+.card{position:relative;background:var(--pn);border:1px solid var(--bd);border-radius:4px;backdrop-filter:blur(8px);transition:transform .28s,border-color .28s,box-shadow .28s}
+.card::before,.card::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none}
+.card::before{top:-1px;left:-1px;border-top:2px solid var(--cy);border-left:2px solid var(--cy)}
+.card::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--mg);border-right:2px solid var(--mg)}
+.btn{display:inline-flex;align-items:center;gap:.5rem;font:700 .82rem var(--fh);letter-spacing:.08em;padding:.85rem 1.5rem;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:transform .25s}
+.btn.p{background:var(--cy);color:#04070d;box-shadow:0 0 18px rgba(0,240,255,.45)}.btn.o{background:rgba(0,240,255,.07);color:var(--cy);box-shadow:inset 0 0 0 1px var(--cy)}.btn:hover{transform:translateY(-2px)}
+section{padding:5rem 0}
+.head{margin-bottom:2.4rem}.tag{font:500 .74rem var(--fh);letter-spacing:.18em;color:var(--mg);display:block;margin-bottom:.5rem}
+h2{font:800 clamp(1.7rem,3.6vw,2.6rem)/1.15 var(--fh);letter-spacing:.03em}h2 span{color:var(--cy)}
+.lead{color:var(--t2);max-width:58ch;margin-top:.7rem}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+/* nav */
+nav{position:sticky;top:0;z-index:80;height:var(--nav);background:rgba(5,7,13,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd)}
+.ni{height:100%;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.logo{font:900 1.1rem var(--fh);letter-spacing:.1em}.logo b{color:var(--cy)}.logo i{color:var(--mg);font-style:normal}
+.links{display:flex;gap:1.5rem;list-style:none}.links a{font:600 .74rem var(--fh);letter-spacing:.1em;color:var(--t2);transition:color .2s}.links a:hover{color:var(--cy)}
+.burger{display:none;width:42px;height:42px;border:1px solid var(--bd);flex-direction:column;gap:5px;align-items:center;justify-content:center}.burger i{width:20px;height:2px;background:var(--cy)}
+/* hero */
+.hero{min-height:calc(100vh - var(--nav));display:flex;align-items:center;padding:3rem 0}
+.hg{display:grid;grid-template-columns:1.1fr .9fr;gap:2.6rem;align-items:center}
+.badge{display:inline-flex;gap:.6rem;align-items:center;padding:.35rem .9rem;border:1px solid rgba(0,240,255,.35);background:rgba(0,240,255,.08);font:500 .74rem var(--fh);letter-spacing:.12em;color:var(--cy);margin-bottom:1.1rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mg);box-shadow:0 0 10px var(--mg);animation:pl 1.8s infinite}@keyframes pl{50%{opacity:.4;transform:scale(.8)}}
+.glitch{position:relative;isolation:isolate;font:900 clamp(2.2rem,5.4vw,4.1rem)/1.06 var(--fh);margin-bottom:1.1rem;text-shadow:0 0 22px rgba(0,240,255,.28)}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;inset:0;opacity:.8;pointer-events:none}
+.glitch::before{color:var(--cy);z-index:-1;animation:g1 3.6s infinite linear alternate-reverse}.glitch::after{color:var(--mg);z-index:-2;animation:g2 2.9s infinite linear alternate-reverse}
+@keyframes g1{0%,84%,100%{clip-path:inset(0);transform:none}86%{clip-path:inset(12% 0 65% 0);transform:translate(-3px,1px)}90%{clip-path:inset(32% 0 42% 0);transform:translate(-2px,0)}}
+@keyframes g2{0%,80%,100%{clip-path:inset(0);transform:none}82%{clip-path:inset(68% 0 8% 0);transform:translate(3px,1px)}87%{clip-path:inset(44% 0 32% 0);transform:translate(2px,0)}}
+.type{min-height:2.1rem;font:600 clamp(1.1rem,2vw,1.4rem) var(--fb);color:var(--cy);margin-bottom:1rem}
+.type::after{content:"";display:inline-block;width:2px;height:1.1em;margin-left:4px;vertical-align:-3px;background:var(--cy);animation:bk .8s steps(2) infinite}@keyframes bk{to{visibility:hidden}}
+.sub{color:var(--t2);max-width:52ch;margin-bottom:1.6rem}
+.dial{padding:1.5rem 1.6rem}
+.dial label{display:flex;justify-content:space-between;font:700 .74rem var(--fh);letter-spacing:.1em;color:var(--t2);margin-bottom:.8rem}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--mg),var(--cy));outline-offset:8px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#05070d;border:3px solid var(--tx);box-shadow:0 0 14px var(--cy);cursor:grab}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#05070d;border:3px solid var(--tx);box-shadow:0 0 14px var(--cy);cursor:grab}
+.mode{margin-top:1.2rem}.mode h3{font:800 1.3rem var(--fh);color:var(--cy);margin-bottom:.4rem}
+.mode p{font-size:1.02rem;color:var(--t2)}.mode p b{color:var(--tx)}
+.frame{max-width:420px;margin-inline:auto;padding:1.1rem;background:radial-gradient(circle at 50% 45%,rgba(0,240,255,.12),rgba(5,7,13,.9) 72%)}
+#hh,#mm{transition:opacity .4s}
+.eye,.r1,.r2{transform-origin:254px 186px}.eye{animation:eg 2.4s ease-in-out infinite}.r1{animation:sp 14s linear infinite}.r2{animation:sp 9s linear infinite reverse}
+@keyframes eg{50%{transform:scale(1.1)}}@keyframes sp{to{transform:rotate(360deg)}}.np{animation:nf 3s ease-in-out infinite}@keyframes nf{50%{stroke-opacity:.35}}
+/* roles */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+.role{padding:1.8rem}.role h3{font:800 1.3rem var(--fh);margin-bottom:1rem}.role.h h3{color:var(--mg)}.role.m h3{color:var(--cy)}
+.role ul{list-style:none;display:grid;gap:.8rem}.role li{padding-left:1.4rem;position:relative;color:var(--t2)}.role li b{color:var(--tx)}
+.role li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;background:currentColor}.role.h li::before{background:var(--mg)}.role.m li::before{background:var(--cy)}
+.both{margin-top:1.4rem;padding:1.2rem 1.6rem;text-align:center;color:var(--t2)}.both b{color:var(--ye)}
+/* timeline */
+.tl{position:relative;display:grid;gap:1.3rem;padding-left:2.2rem}
+.tl::before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--cy),var(--mg),var(--cy))}
+.ti{padding:1.3rem 1.6rem}.ti:hover{border-color:var(--cy);transform:translateX(4px)}
+.ti::marker{content:""}.nd{position:absolute;left:-2.2rem;top:1.6rem;width:20px;height:20px;border-radius:50%;background:var(--bg);border:2px solid var(--cy);box-shadow:0 0 12px var(--cy);display:grid;place-items:center}
+.nd::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--mg)}
+.yr{font:700 .8rem var(--fh);letter-spacing:.12em;color:var(--mg)}.ti h3{font:700 1.12rem var(--fh);margin:.2rem 0 .3rem}.ti p{color:var(--t2)}.ti p b{color:var(--cy)}
+/* styles */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3rem}
+.st{padding:1.6rem;display:flex;flex-direction:column;gap:.6rem}.st:hover{transform:translateY(-6px);border-color:var(--cy);box-shadow:0 14px 30px rgba(0,240,255,.16)}
+.st h3{font:700 1.1rem var(--fh)}.st p{color:var(--t2);font-size:1.04rem}.st small{color:var(--cy);margin-top:auto;font-size:.98rem}
+.st .n{font:900 1.8rem var(--fh);color:rgba(0,240,255,.35)}
+/* day */
+.tabs{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.2rem}
+.tab{padding:.6rem 1.1rem;border:1px solid var(--bd);font:700 .8rem var(--fh);letter-spacing:.08em;color:var(--t2);transition:.2s}
+.tab[aria-selected=true]{background:var(--cy);color:#04070d;border-color:var(--cy)}
+.panel{padding:2rem;min-height:210px}.panel h3{font:800 1.4rem var(--fh);margin:.7rem 0 .5rem}.panel p{color:var(--t2);max-width:62ch}
+.chip{display:inline-block;font:700 .72rem var(--fh);letter-spacing:.1em;padding:.2rem .7rem;border:1px solid}
+.chip.H{color:var(--mg);border-color:rgba(255,42,109,.6);background:rgba(255,42,109,.08)}.chip.A{color:var(--cy);border-color:rgba(0,240,255,.6);background:rgba(0,240,255,.08)}.chip.B{color:var(--ye);border-color:rgba(255,213,74,.6);background:rgba(255,213,74,.08)}
+/* game */
+.game{padding:1.8rem}.rd{font:700 .8rem var(--fh);letter-spacing:.1em;color:var(--t2);display:flex;justify-content:space-between;margin-bottom:.8rem}
+.code{background:#03050a;border:1px solid var(--bd);border-radius:4px;padding:.6rem 0;font:500 1.02rem/1.5 ui-monospace,Consolas,monospace;overflow-x:auto}
+.ln{display:block;width:100%;text-align:left;padding:.15rem 1rem .15rem 3rem;position:relative;white-space:pre;color:#cfe3ff;transition:background .15s}
+.ln::before{content:attr(data-n);position:absolute;left:1rem;color:#5b6f8c}
+.ln:hover:not(:disabled){background:rgba(0,240,255,.12)}.ln:disabled{cursor:default}
+.ln.ok{background:rgba(0,240,255,.2);box-shadow:inset 3px 0 var(--cy)}.ln.no{background:rgba(255,42,109,.2);box-shadow:inset 3px 0 var(--mg)}
+.fb{margin-top:1rem;min-height:3.2rem;color:var(--t2)}.fb b{color:var(--tx)}.gb{display:flex;gap:1rem;align-items:center;margin-top:.8rem;flex-wrap:wrap}
+/* myths */
+.my{padding:1.7rem;min-height:210px;text-align:left;display:block;width:100%;cursor:pointer}
+.my small{font:700 .72rem var(--fh);letter-spacing:.14em;color:var(--mg)}.my h3{font:700 1.1rem/1.35 var(--fh);margin:.6rem 0}.my p{color:var(--t2)}.my em{display:block;margin-top:.9rem;font-style:normal;color:var(--cy);font-size:.95rem}
+.my .b{display:none}.my.flip .f{display:none}.my.flip .b{display:block}.my.flip{border-color:var(--cy);animation:fl .4s}@keyframes fl{from{transform:rotateY(80deg)}}
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem}.rule{padding:1.5rem 1.7rem}.rule h3{font:700 1.08rem var(--fh);color:var(--cy);margin-bottom:.4rem}.rule p{color:var(--t2)}
+footer{border-top:1px solid var(--bd);padding:2.2rem 0;margin-top:2rem;text-align:center;color:var(--t2)}footer strong{color:var(--cy)}
+.trail{position:fixed;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:95;background:radial-gradient(circle,rgba(0,240,255,.95),rgba(255,42,109,.5) 60%,transparent)}
+@media(max-width:980px){.hg,.two{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.hg{text-align:left}}
+@media(max-width:760px){.burger{display:flex}.links{position:fixed;top:var(--nav);left:0;right:0;flex-direction:column;gap:0;background:rgba(5,7,13,.97);border-bottom:1px solid var(--bd);max-height:0;overflow:hidden;visibility:hidden;transition:max-height .3s,visibility .3s}.links.open{max-height:420px;visibility:visible;padding:.6rem 1.2rem 1rem}.links a{display:block;padding:.8rem 0;border-bottom:1px dashed rgba(0,240,255,.15)}.grid,.rules{grid-template-columns:1fr}section{padding:3.6rem 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}.glitch::before,.glitch::after{display:none}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div><div class="scan" aria-hidden="true"></div>
+
+<nav><div class="wrap ni">
+ <a href="#top" class="logo"><b>HUMAN</b> <i>×</i> MACHINE</a>
+ <ul class="links" id="links">
+  <li><a href="#roles">Roles</a></li><li><a href="#evo">Evolution</a></li><li><a href="#styles">Styles</a></li><li><a href="#day">A day</a></li><li><a href="#bug">Bug hunt</a></li><li><a href="#myths">Myths</a></li>
+ </ul>
+ <button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false" aria-controls="links"><i></i><i></i><i></i></button>
+</div></nav>
+
+<main id="top">
+<section class="hero"><div class="wrap hg">
+ <div>
+  <div class="badge"><span class="dot"></span>Engineers working with AI</div>
+  <h1 class="glitch" data-text="Who is in control?">Who is in control?</h1>
+  <div class="type"><span id="typed">Humans decide what matters.</span></div>
+  <p class="sub">Every engineer using AI answers one question over and over: how much do I hand over? Turn the dial and watch the face change.</p>
+  <div class="card dial">
+   <label for="rng"><span>HUMAN LEADS</span><span>AI LEADS</span></label>
+   <input type="range" id="rng" min="0" max="100" step="25" value="25" aria-describedby="mode">
+   <div class="mode" id="mode" aria-live="polite"><h3 id="mn"></h3><p><b>You keep:</b> <span id="mh"></span></p><p><b>AI handles:</b> <span id="ma"></span></p><p><b>Risk:</b> <span id="mr"></span></p></div>
+  </div>
+ </div>
+ <div class="card frame">
+  <svg viewBox="0 0 400 420" role="img" aria-label="A face split between human and machine. The machine half grows brighter as the dial moves toward AI.">
+   <defs><radialGradient id="ec"><stop offset="0" stop-color="#fff"/><stop offset=".32" stop-color="#00f0ff"/><stop offset=".72" stop-color="#0088aa" stop-opacity=".7"/><stop offset="1" stop-color="#00f0ff" stop-opacity="0"/></radialGradient></defs>
+   <circle cx="200" cy="205" r="176" fill="none" stroke="#00f0ff" stroke-opacity=".18" stroke-dasharray="6 8"/>
+   <line x1="200" y1="42" x2="200" y2="376" stroke="#00f0ff" stroke-dasharray="4 4" stroke-opacity=".75"/>
+   <g id="hh">
+    <path d="M200 66C146 66 102 104 98 164c-2 32 5 62 16 92 13 36 38 76 86 92" fill="rgba(255,42,109,.07)" stroke="#ff2a6d" stroke-width="2.2"/>
+    <path d="M122 166Q152 152 184 166" fill="none" stroke="#eef6ff" stroke-width="2"/>
+    <path d="M126 186Q152 174 178 186Q152 198 126 186z" fill="rgba(238,246,255,.08)" stroke="#eef6ff" stroke-width="1.6"/>
+    <circle cx="152" cy="186" r="6.5" fill="#eef6ff" fill-opacity=".85"/><circle cx="152" cy="186" r="2.8" fill="#05070d"/>
+    <path d="M200 175L184 236 200 243" fill="none" stroke="#eef6ff" stroke-opacity=".55" stroke-width="1.5"/>
+    <path d="M164 282Q182 292 200 288" fill="none" stroke="#ff2a6d" stroke-width="2"/>
+    <path class="np" d="M118 134h28l20-22h34" fill="none" stroke="#ff2a6d" stroke-width="1.4"/>
+   </g>
+   <g id="mm">
+    <path d="M200 66l54 8 42 38 10 56-14 80-34 70-58 30" fill="rgba(0,240,255,.08)" stroke="#00f0ff" stroke-width="2.4"/>
+    <path d="M200 104h58l26 30M200 254h46l26 30" fill="none" stroke="#00f0ff" stroke-opacity=".55" stroke-width="1.3"/>
+    <path class="np" d="M200 132h38l14 16h44M200 226h34l22-18h42" fill="none" stroke="#00f0ff" stroke-width="1.5"/>
+    <circle cx="296" cy="148" r="3.2" fill="#00f0ff"/><circle cx="298" cy="208" r="3.2" fill="#00f0ff"/>
+    <circle class="eye" cx="254" cy="186" r="34" fill="url(#ec)" opacity=".55"/>
+    <circle class="r1" cx="254" cy="186" r="28" fill="none" stroke="#00f0ff" stroke-width="1.6" stroke-dasharray="10 6 4 6"/>
+    <circle class="r2" cx="254" cy="186" r="20" fill="none" stroke="#ff2a6d" stroke-width="1.5" stroke-dasharray="14 8"/>
+    <circle cx="254" cy="186" r="13" fill="#05070d" stroke="#00f0ff" stroke-width="2"/><circle class="eye" cx="254" cy="186" r="6.5" fill="#00f0ff"/><circle cx="254" cy="186" r="2.5" fill="#fff"/>
+   </g>
+   <text x="105" y="404" fill="#ff2a6d" font-family="Orbitron,sans-serif" font-size="10" letter-spacing="3">HUMAN</text>
+   <text x="232" y="404" fill="#00f0ff" font-family="Orbitron,sans-serif" font-size="10" letter-spacing="3">MACHINE</text>
+  </svg>
+ </div>
+</div></section>
+
+<section id="roles" class="rv"><div class="wrap">
+ <div class="head"><span class="tag">01 // ROLES</span><h2>Who brings <span>what</span></h2><p class="lead">The two sides are not rivals. They are strong in different places.</p></div>
+ <div class="two">
+  <article class="card role h"><h3>The engineer</h3><ul>
+   <li><b>Judgment.</b> Decides what is worth building and what "good" means.</li>
+   <li><b>Context.</b> Knows the users, the team, and the history behind the code.</li>
+   <li><b>Taste.</b> Spots what is clumsy, risky, or just wrong for this project.</li>
+   <li><b>Accountability.</b> Answers for what ships.</li></ul></article>
+  <article class="card role m"><h3>The machine</h3><ul>
+   <li><b>Speed.</b> Drafts in seconds what takes a person minutes.</li>
+   <li><b>Recall.</b> Remembers syntax, patterns, and documentation instantly.</li>
+   <li><b>Patience.</b> Repeats boring work without getting tired or annoyed.</li>
+   <li><b>Range.</b> Offers ideas from many languages and fields at once.</li></ul></article>
+ </div>
+ <div class="card both">Where they overlap is where most of the value is: <b>machine proposes, human disposes.</b></div>
+</div></section>
+
+<section id="evo" class="rv"><div class="wrap">
+ <div class="head"><span class="tag">02 // EVOLUTION</span><h2>How the <span>partnership</span> grew</h2><p class="lead">Each generation of tools took over a bit more of the work. Engineers moved up to harder questions.</p></div>
+ <div class="tl">
+  <article class="card ti"><span class="nd"></span><span class="yr">1620s</span><h3>The slide rule</h3><p>Engineers multiply and divide with a sliding scale. <b>Machine helps:</b> arithmetic, by hand.</p></article>
+  <article class="card ti"><span class="nd"></span><span class="yr">1957</span><h3>The first compilers</h3><p>FORTRAN lets people write readable formulas instead of raw machine code. <b>Machine helps:</b> translation.</p></article>
+  <article class="card ti"><span class="nd"></span><span class="yr">1960s to 1980s</span><h3>Computer-aided design</h3><p>Drawings move from paper to screens, and calculations run on simulations. <b>Machine helps:</b> drafting and checking.</p></article>
+  <article class="card ti"><span class="nd"></span><span class="yr">1990s to 2000s</span><h3>Smart editors and automated tests</h3><p>Autocomplete, linters and test suites catch mistakes as you type. <b>Machine helps:</b> spotting errors.</p></article>
+  <article class="card ti"><span class="nd"></span><span class="yr">2021</span><h3>AI writes code with you</h3><p>Tools like GitHub Copilot suggest whole functions in plain language. <b>Machine helps:</b> drafting.</p></article>
+  <article class="card ti"><span class="nd"></span><span class="yr">Today</span><h3>Agents that run tasks</h3><p>AI plans and carries out multi-step jobs while a human supervises. <b>Machine helps:</b> doing, not just suggesting.</p></article>
+ </div>
+</div></section>
+
+<section id="styles" class="rv"><div class="wrap">
+ <div class="head"><span class="tag">03 // WORKING STYLES</span><h2>Six ways to <span>pair up</span></h2><p class="lead">Most engineers switch between these in a single day.</p></div>
+ <div class="grid">
+  <article class="card st"><span class="n">01</span><h3>The Tool</h3><p>You give an exact instruction and it does exactly that, like search or a formatter.</p><small>Best for: repetitive, well-defined jobs</small></article>
+  <article class="card st"><span class="n">02</span><h3>The Copilot</h3><p>It suggests the next line or fix. You accept, edit or ignore each one.</p><small>Best for: everyday building</small></article>
+  <article class="card st"><span class="n">03</span><h3>The Reviewer</h3><p>You write, it reads. It flags bugs and risky assumptions and you decide what matters.</p><small>Best for: catching what you missed</small></article>
+  <article class="card st"><span class="n">04</span><h3>The Teammate</h3><p>You split a project. It takes a whole task and brings back a draft for review.</p><small>Best for: clear tasks with clear goals</small></article>
+  <article class="card st"><span class="n">05</span><h3>The Agent</h3><p>It plans and runs many steps itself, inside limits you set. You check the outcome.</p><small>Best for: long jobs with safe boundaries</small></article>
+  <article class="card st"><span class="n">06</span><h3>The Student</h3><p>The roles flip: you teach it with examples and corrections until it fits your standards.</p><small>Best for: building a tool that fits you</small></article>
+ </div>
+</div></section>
+
+<section id="day" class="rv"><div class="wrap">
+ <div class="head"><span class="tag">04 // A DAY</span><h2>One day, <span>two minds</span></h2><p class="lead">Tap a time to see who leads and why.</p></div>
+ <div class="tabs" role="tablist" aria-label="Time of day" id="tabs"></div>
+ <div class="card panel" id="pn" role="tabpanel" aria-live="polite"></div>
+</div></section>
+
+<section id="bug" class="rv"><div class="wrap">
+ <div class="head"><span class="tag">05 // BUG HUNT</span><h2>Spot the <span>bug</span></h2><p class="lead">AI wrote these three functions. Each has one mistake. Click the line you think is wrong.</p></div>
+ <div class="card game">
+  <div class="rd"><span id="rn">ROUND 1 OF 3</span><span id="sc">CAUGHT 0</span></div>
+  <div class="code" id="code" role="group" aria-label="Code to inspect"></div>
+  <div class="fb" id="fb" aria-live="polite">Which line is wrong?</div>
+  <div class="gb"><button class="btn p" id="nx" hidden>Next round</button></div>
+ </div>
+</div></section>
+
+<section id="myths" class="rv"><div class="wrap">
+ <div class="head"><span class="tag">06 // MYTHS</span><h2>Myth <span>or reality</span></h2><p class="lead">Click a card to flip it.</p></div>
+ <div class="grid" id="mg"></div>
+ <div class="head" style="margin-top:4rem"><span class="tag">07 // GROUND RULES</span><h2>Four rules for <span>working together</span></h2></div>
+ <div class="rules">
+  <article class="card rule"><h3>You own the outcome</h3><p>If AI wrote it and you shipped it, it is your work. Read it as if you wrote it.</p></article>
+  <article class="card rule"><h3>Verify before you trust</h3><p>Fluent is not the same as correct. Run it, test it, and check the claims.</p></article>
+  <article class="card rule"><h3>Give context, not just commands</h3><p>Say what you are building and why. Better input gets better results.</p></article>
+  <article class="card rule"><h3>Keep your own skills sharp</h3><p>Do some work unaided. A pilot who never flies by hand forgets how.</p></article>
+ </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><p>Built by <strong>Sanvi Chaudhary</strong></p></div></footer>
+
+<script>
+(function(){
+"use strict";
+var RM=matchMedia("(prefers-reduced-motion: reduce)").matches,$=function(i){return document.getElementById(i);};
+
+/* menu */
+var bg=$("burger"),lk=$("links");
+function menu(o){lk.classList.toggle("open",o);bg.setAttribute("aria-expanded",String(o));}
+bg.addEventListener("click",function(){menu(!lk.classList.contains("open"));});
+lk.addEventListener("click",function(e){if(e.target.tagName==="A")menu(false);});
+addEventListener("keydown",function(e){if(e.key==="Escape")menu(false);});
+
+/* typing */
+var ph=["Humans decide what matters.","Machines handle the repetition.","Together they ship."],pi=0,ci=0,dl=false,tp=$("typed");
+if(!RM){tp.textContent="";(function t(){var c=ph[pi];ci+=dl?-1:1;tp.textContent=c.slice(0,ci);var d=dl?28:55;
+ if(!dl&&ci===c.length){dl=true;d=1800;}else if(dl&&ci===0){dl=false;pi=(pi+1)%ph.length;d=350;}setTimeout(t,d);})();}
+
+/* reveal */
+var rv=document.querySelectorAll(".rv");
+if(RM||!("IntersectionObserver" in window)){rv.forEach(function(e){e.classList.add("in");});}
+else{var io=new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");o.unobserve(e.target);}});},{threshold:.1});rv.forEach(function(e){io.observe(e);});}
+
+/* hero dial: the face reacts */
+var M=[
+ {n:"The Tool",h:"every decision and every step.",a:"running the exact instruction you give it.",r:"slow, because you do all the thinking and typing."},
+ {n:"The Copilot",h:"the final say on each suggestion.",a:"suggesting code, text and fixes as you work.",r:"accepting suggestions without reading them."},
+ {n:"The Teammate",h:"the goal, and review of the result.",a:"taking a whole task and returning a draft.",r:"drafts can look finished while hiding mistakes."},
+ {n:"The Agent",h:"the limits, and checking the outcome.",a:"planning and running many steps on its own.",r:"small errors pile up when nobody checks halfway."},
+ {n:"Full autopilot",h:"almost nothing.",a:"everything, unsupervised.",r:"nobody owns the mistakes. Rarely right for real engineering."}
+];
+var rng=$("rng"),hh=$("hh"),mm=$("mm"),r1=document.querySelector(".r1"),r2=document.querySelector(".r2");
+function dial(){
+ var v=+rng.value,m=M[Math.round(v/25)];
+ $("mn").textContent=m.n;$("mh").textContent=m.h;$("ma").textContent=m.a;$("mr").textContent=m.r;
+ hh.style.opacity=(1-v/100*.75).toFixed(2);mm.style.opacity=(.35+v/100*.65).toFixed(2);
+ if(!RM){r1.style.animationDuration=(14-v/100*11)+"s";r2.style.animationDuration=(9-v/100*7)+"s";}
+}
+rng.addEventListener("input",dial);dial();
+
+/* a day */
+var D=[
+ ["09:00","Plan","H","Human leads","You decide what to build, for whom, and what done means. AI can brainstorm options, but the choice and the priorities are yours."],
+ ["11:00","Build","B","Both","AI drafts the boilerplate and the first version while you steer, correct, and keep it pointed at the goal."],
+ ["14:00","Debug","B","Both","You describe the symptom, AI proposes causes, and you run the experiments to find out which one is real."],
+ ["16:00","Review","H","Human leads","AI flags suspicious lines. You read the change closely and decide what is acceptable, because you sign off on it."],
+ ["18:00","Ship","H","Human leads","You choose what goes live and own the result. AI can write the notes, but responsibility does not transfer."]
+],cls={H:"H",A:"A",B:"B"};
+var tabs=$("tabs"),pn=$("pn");
+D.forEach(function(d,i){
+ var b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");b.textContent=d[0]+" "+d[1];
+ b.addEventListener("click",function(){sel(i);});tabs.appendChild(b);
+});
+function sel(i){
+ [].forEach.call(tabs.children,function(b,j){b.setAttribute("aria-selected",String(j===i));});
+ var d=D[i];pn.innerHTML="<span class='chip "+cls[d[2]]+"'>"+d[3].toUpperCase()+"</span><h3>"+d[0]+" "+d[1]+"</h3><p>"+d[4]+"</p>";
+}
+sel(0);
+
+/* bug hunt */
+var G=[
+ {c:["function average(nums) {","  let total = 0;","  for (let i = 0; i <= nums.length; i++) {","    total += nums[i];","  }","  return total / nums.length;","}"],b:2,e:"<code>i &lt;= nums.length</code> reads one item past the end. That value is undefined, so the answer becomes NaN. It should be <code>i &lt; nums.length</code>."},
+ {c:["// true for anyone aged 18 or over","function isAdult(age) {","  if (age > 18) {","    return true;","  }","  return false;","}"],b:2,e:"An 18-year-old gets false. The comment says 18 or over, so it needs <code>age &gt;= 18</code>. Off-by-one errors in conditions are classic."},
+ {c:["function price(total, coupon) {","  let discount = 0;","  if (coupon === \"SAVE10\") discount = 10;","  return total - total * discount;","}"],b:3,e:"With 10 as the discount, this subtracts ten times the total. It needs <code>discount / 100</code>. The code looks tidy and is still badly wrong."}
+],gi=0,caught=0,lock=false;
+var code=$("code"),fb=$("fb"),nx=$("nx");
+function round(){
+ var g=G[gi];lock=false;code.innerHTML="";nx.hidden=true;fb.textContent="Which line is wrong?";
+ $("rn").textContent="ROUND "+(gi+1)+" OF 3";
+ g.c.forEach(function(t,i){
+  var b=document.createElement("button");b.className="ln";b.dataset.n=i+1;b.textContent=t;
+  b.addEventListener("click",function(){pick(i,b);});code.appendChild(b);
+ });
+}
+function pick(i,b){
+ if(lock)return;var g=G[gi];lock=true;
+ [].forEach.call(code.children,function(x){x.disabled=true;});
+ if(i===g.b){b.classList.add("ok");caught++;fb.innerHTML="<b>Caught it.</b> "+g.e;}
+ else{b.classList.add("no");code.children[g.b].classList.add("ok");fb.innerHTML="<b>Not that one.</b> The bug was on the highlighted line. "+g.e;}
+ $("sc").textContent="CAUGHT "+caught;
+ nx.textContent=gi<G.length-1?"Next round":"See result";nx.hidden=false;nx.focus({preventScroll:true});
+}
+var over=false;
+nx.addEventListener("click",function(){
+ if(over){over=false;gi=0;caught=0;$("sc").textContent="CAUGHT 0";round();return;}
+ if(gi<G.length-1){gi++;round();return;}
+ over=true;
+ fb.innerHTML="<b>You caught "+caught+" of 3.</b> "+(caught===3?"Sharp eyes. That habit is the whole job.":"Each bug looked fine at a glance, and that is the point: confident-looking code still needs a human reader.");
+ nx.textContent="Play again";
+});
+round();
+
+/* myths */
+var Y=[
+ ["AI will replace engineers.","AI is taking over tasks, not the whole job. Someone still has to decide what to build, check it works, and answer for it. How roles change is not settled yet."],
+ ["AI code is always correct.","It is often plausible and subtly wrong. Test and review it like any code, as in the bug hunt above."],
+ ["Using AI means you stop learning.","Only if you skip the thinking. Asking it to explain and challenge you can speed learning. Copy-pasting without understanding costs skill."],
+ ["More AI is always better.","Match the autonomy to the risk. Hand over low-stakes repetition freely, and keep a closer grip where mistakes are costly."]
+],mg=$("mg");
+Y.forEach(function(m){
+ var b=document.createElement("button");b.className="card my";b.setAttribute("aria-pressed","false");
+ b.innerHTML="<span class='f'><small>MYTH</small><h3>"+m[0]+"</h3><em>Click to see the reality</em></span><span class='b'><small>REALITY</small><p>"+m[1]+"</p></span>";
+ b.addEventListener("click",function(){var f=b.classList.toggle("flip");b.setAttribute("aria-pressed",String(f));});
+ mg.appendChild(b);
+});
+
+/* cursor trail */
+if(!RM&&matchMedia("(hover:hover) and (pointer:fine)").matches){
+ var last=0;
+ addEventListener("pointermove",function(e){
+  if(e.pointerType!=="mouse")return;var n=performance.now();if(n-last<24)return;last=n;
+  var d=document.createElement("span");d.className="trail";d.style.left=(e.clientX-5)+"px";d.style.top=(e.clientY-5)+"px";document.body.appendChild(d);
+  d.animate([{opacity:.85,transform:"scale(1)"},{opacity:0,transform:"scale(.15)"}],{duration:480,easing:"ease-out"}).onfinish=function(){d.remove();};
+ },{passive:true});
+}
+})();
+</script>
+</body>
+</html>
